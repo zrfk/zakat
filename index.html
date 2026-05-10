@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة الزكاة الذكية</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #000000;
+    min-height: 100vh;
+    padding: 20px;
+    color: #e0e0e0;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.header {
+    text-align: center;
+    color: #ffffff;
+    margin-bottom: 30px;
+    padding: 25px;
+    border-bottom: 1px solid #333;
+}
+
+.header h1 {
+    font-size: 2.2em;
+    margin-bottom: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.header p {
+    font-size: 1em;
+    color: #aaa;
+    margin-top: 8px;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #333;
+}
+
+.tab {
+    padding: 12px 24px;
+    background: transparent;
+    color: #aaa;
+    border: none;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-bottom: 2px solid transparent;
+}
+
+.tab:hover {
+    color: #fff;
+}
+
+.tab.active {
+    color: #4ade80;
+    border-bottom-color: #4ade80;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.info-box {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-right: 3px solid #4ade80;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+}
+
+.info-box h3 {
+    color: #4ade80;
+    font-size: 1.1em;
+    margin-bottom: 8px;
+}
+
+.info-box p {
+    color: #ccc;
+    font-size: 0.95em;
+    line-height: 1.6;
+}
+
+.section {
+    background: #1a1a1a;
+    border-radius: 8px;
+    padding: 25px;
+    margin-bottom: 20px;
+    border: 1px solid #333;
+}
+
+.section h3 {
+    color: #ffffff;
+    margin-bottom: 20px;
+    font-size: 1.2em;
+    font-weight: 600;
+    border-right: 3px solid #4ade80;
+    padding-right: 15px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #ccc;
+    font-weight: 500;
+    font-size: 0.95em;
+}
+
+input[type="number"],
+input[type="text"],
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #333;
+    border-radius: 6px;
+    font-size: 1em;
+    background: #0a0a0a;
+    color: #e0e0e0;
+    transition: border-color 0.3s ease;
+}
+
+input[type="number"]:focus,
+input[type="text"]:focus,
+select:focus {
+    outline: none;
+    border-color: #4ade80;
+}
+
+.input-hint {
+    font-size: 0.85em;
+    color: #777;
+    margin-top: 5px;
+}
+
+button {
+    padding: 14px 28px;
+    background: #1a1a1a;
+    color: #fff;
+    border: 1px solid #4ade80;
+    border-radius: 6px;
+    font-size: 1em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background: #4ade80;
+    color: #000;
+}
+
+button.secondary {
+    border-color: #666;
+    margin-right: 10px;
+}
+
+button.secondary:hover {
+    background: #666;
+    color: #fff;
+}
+
+.result-box {
+    background: #0a2e0a;
+    border: 1px solid #4ade80;
+    padding: 20px;
+    border-radius: 6px;
+    margin-top: 20px;
+}
+
+.result-box h4 {
+    color: #4ade80;
+    font-size: 1.1em;
+    margin-bottom: 15px;
+}
+
+.result-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #1a3a1a;
+}
+
+.result-item:last-child {
+    border-bottom: none;
+}
+
+.result-label {
+    color: #ccc;
+}
+
+.result-value {
+    color: #4ade80;
+    font-weight: 600;
+    font-size: 1.1em;
+}
+
+.nisab-status {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.nisab-status.reached {
+    border-color: #4ade80;
+    background: #0a2e0a;
+}
+
+.nisab-status.not-reached {
+    border-color: #ef4444;
+    background: #2e0a0a;
+}
+
+.history-item {
+    background: #0a0a0a;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    border: 1px solid #333;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.history-date {
+    color: #4ade80;
+    font-weight: 600;
+}
+
+.history-amount {
+    color: #fff;
+    font-size: 1.1em;
+}
+
+.history-details {
+    color: #aaa;
+    font-size: 0.9em;
+}
+
+.delete-btn {
+    padding: 6px 12px;
+    font-size: 0.85em;
+    margin-top: 10px;
+    border-color: #ef4444;
+}
+
+.delete-btn:hover {
+    background: #ef4444;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+@media (max-width: 600px) {
+    .header h1 {
+        font-size: 1.6em;
+    }
+    
+    .tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
+    
+    .tab {
+        padding: 10px 16px;
+        font-size: 0.9em;
+        white-space: nowrap;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>حاسبة الزكاة الذكية</h1>
+        <p>احسب زكاة مالك بطريقة دقيقة وسهلة وفق الشريعة الإسلامية</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('calculator')">الحاسبة</button>
+        <button class="tab" onclick="switchTab('info')">معلومات</button>
+        <button class="tab" onclick="switchTab('history')">السجل</button>
+    </div>
+
+    <div id="calculator" class="tab-content active">
+        <div class="info-box">
+            <h3>النصاب الحالي</h3>
+            <p>نصاب الزكاة يعادل 85 جرام من الذهب عيار 24. السعر الحالي التقريبي للجرام: 350 ريال</p>
+            <p style="margin-top: 8px; color: #4ade80; font-weight: 600;">النصاب المالي: 29,750 ريال سعودي</p>
+        </div>
+
+        <div class="section">
+            <h3>الأموال النقدية</h3>
+            
+            <div class="form-group">
+                <label for="cash">النقود المتوفرة معك وفي البنك (ريال)</label>
+                <input type="number" id="cash" placeholder="0" min="0" step="0.01">
+                <div class="input-hint">أدخل إجمالي النقود في حساباتك البنكية والمحفظة</div>
+            </div>
+
+            <div class="form-group">
+                <label for="gold">قيمة الذهب والفضة (ريال)</label>
+                <input type="number" id="gold" placeholder="0" min="0" step="0.01">
+                <div class="input-hint">احسب وزن الذهب بالجرام واضربه في سعر الجرام</div>
+            </div>
+
+            <div class="form-group">
+                <label for="stocks">الأسهم والاستثمارات (ريال)</label>
+                <input type="number" id="stocks" placeholder="0" min="0" step="0.01">
+                <div class="input-hint">القيمة السوقية الحالية للأسهم والصناديق الاستثمارية</div>
+            </div>
+
+            <div class="form-group">
+                <label for="trade">عروض التجارة (ريال)</label>
+                <input type="number" id="trade" placeholder="0" min="0" step="0.01">
+                <div class="input-hint">البضائع المعدة للبيع بسعرها الحالي في السوق</div>
+            </div>
+
+            <div class="form-group">
+                <label for="debts">الديون المستحقة لك (ريال)</label>
+                <input type="number" id="debts" placeholder="0" min="0" step="0.01">
+                <div class="input-hint">الأموال التي لك عند الآخرين ويمكن استردادها</div>
+            </div>
+
+            <div class="form-group">
+                <label for="loans">الديون المستحقة عليك (ريال)</label>
+                <input type="number" id="loans" placeholder="0" min="0" step="0.01">
+                <div class="input-hint">الديون الحالة التي يجب سدادها خلال السنة</div>
+            </div>
+
+            <button onclick="calculateZakat()">احسب الزكاة</button>
+            <button class="secondary" onclick="resetForm()">مسح الحقول</button>
+        </div>
+
+        <div id="resultSection" style="display: none;">
+            <div id="nisabStatus" class="nisab-status"></div>
+            
+            <div class="result-box">
+                <h4>نتيجة حساب الزكاة</h4>
+                <div class="result-item">
+                    <span class="result-label">إجمالي المال الخاضع للزكاة:</span>
+                    <span class="result-value" id="totalMoney">0 ريال</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">مقدار الزكاة الواجبة (2.5%):</span>
+                    <span class="result-value" id="zakatAmount">0 ريال</span>
+                </div>
+            </div>
+
+            <button onclick="saveToHistory()" style="margin-top: 15px;">حفظ في السجل</button>
+        </div>
+    </div>
+
+    <div id="info" class="tab-content">
+        <div class="section">
+            <h3>ما هي الزكاة؟</h3>
+            <p style="color: #ccc; line-height: 1.8;">
+                الزكاة ركن من أركان الإسلام الخمسة، وهي حق معلوم في المال يجب إخراجه للفقراء والمحتاجين. 
+                فرضها الله تعالى تطهيراً للمال وتزكية للنفس ومساعدة للمحتاجين.
+            </p>
+        </div>
+
+        <div class="section">
+            <h3>شروط وجوب الزكاة</h3>
+            <p style="color: #ccc; line-height: 1.8; margin-bottom: 10px;">لوجوب الزكاة عدة شروط:</p>
+            <ul style="color: #ccc; line-height: 1.8; padding-right: 20px;">
+                <li>الإسلام: لا تجب الزكاة على غير المسلم</li>
+                <li>الحرية: لا تجب على العبد</li>
+                <li>بلوغ النصاب: أن يبلغ المال النصاب المحدد شرعاً</li>
+                <li>مرور الحول: مرور سنة هجرية كاملة على المال</li>
+                <li>الملك التام: أن يكون المال مملوكاً ملكاً تاماً</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h3>نصاب الزكاة</h3>
+            <p style="color: #ccc; line-height: 1.8;">
+                نصاب الزكاة هو الحد الأدنى الذي إذا بلغه المال وجبت فيه الزكاة. 
+                ويقدر بـ 85 جراماً من الذهب الخالص أو 595 جراماً من الفضة. 
+                إذا بلغ مجموع ما تملكه من نقود وذهب وفضة وعروض تجارة هذا المقدار وحال عليه الحول وجبت فيه الزكاة.
+            </p>
+        </div>
+
+        <div class="section">
+            <h3>مقدار الزكاة</h3>
+            <p style="color: #ccc; line-height: 1.8;">
+                مقدار الزكاة الواجب إخراجه هو ربع العشر، أي 2.5% من المال. 
+                فإذا كان لديك 100,000 ريال فإن زكاتها 2,500 ريال.
+            </p>
+        </div>
+
+        <div class="section">
+            <h3>مصارف الزكاة</h3>
+            <p style="color: #ccc; line-height: 1.8; margin-bottom: 10px;">حدد الله تعالى مصارف الزكاة في ثمانية أصناف:</p>
+            <ul style="color: #ccc; line-height: 1.8; padding-right: 20px;">
+                <li>الفقراء: الذين لا يجدون كفايتهم</li>
+                <li>المساكين: الذين يجدون بعض الكفاية</li>
+                <li>العاملون عليها: جامعو الزكاة وموزعوها</li>
+                <li>المؤلفة قلوبهم: الذين يرجى إسلامهم أو تثبيتهم</li>
+                <li>في الرقاب: تحرير العبيد والأسرى</li>
+                <li>الغارمون: المدينون العاجزون عن السداد</li>
+                <li>في سبيل الله: الجهاد والدعوة</li>
+                <li>ابن السبيل: المسافر المنقطع</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="history" class="tab-content">
+        <div class="section">
+            <h3>سجل حسابات الزكاة</h3>
+            <div id="historyList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const NISAB_AMOUNT = 29750;
+let currentCalculation = null;
+
+function switchTab(tabName) {
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    event.target.classList.add('active');
+    document.getElementById(tabName).classList.add('active');
+    
+    if (tabName === 'history') {
+        loadHistory();
+    }
+}
+
+function calculateZakat() {
+    const cash = parseFloat(document.getElementById('cash').value) || 0;
+    const gold = parseFloat(document.getElementById('gold').value) || 0;
+    const stocks = parseFloat(document.getElementById('stocks').value) || 0;
+    const trade = parseFloat(document.getElementById('trade').value) || 0;
+    const debts = parseFloat(document.getElementById('debts').value) || 0;
+    const loans = parseFloat(document.getElementById('loans').value) || 0;
+    
+    const totalMoney = cash + gold + stocks + trade + debts - loans;
+    
+    const nisabStatus = document.getElementById('nisabStatus');
+    const resultSection = document.getElementById('resultSection');
+    
+    if (totalMoney < NISAB_AMOUNT) {
+        nisabStatus.className = 'nisab-status not-reached';
+        nisabStatus.innerHTML = '<p style="color: #ef4444; font-weight: 600;">المال لم يبلغ النصاب</p><p style="color: #ccc; font-size: 0.9em; margin-top: 5px;">المال الذي تملكه لم يبلغ النصاب الشرعي، لا تجب عليك الزكاة حالياً</p>';
+        document.getElementById('totalMoney').textContent = totalMoney.toFixed(2) + ' ريال';
+        document.getElementById('zakatAmount').textContent = '0 ريال';
+        resultSection.style.display = 'block';
+        currentCalculation = null;
+        return;
+    }
+    
+    const zakatAmount = totalMoney * 0.025;
+    
+    nisabStatus.className = 'nisab-status reached';
+    nisabStatus.innerHTML = '<p style="color: #4ade80; font-weight: 600;">المال بلغ النصاب</p><p style="color: #ccc; font-size: 0.9em; margin-top: 5px;">الحمد لله، المال الذي تملكه بلغ النصاب الشرعي وتجب فيه الزكاة</p>';
+    
+    document.getElementById('totalMoney').textContent = totalMoney.toFixed(2) + ' ريال';
+    document.getElementById('zakatAmount').textContent = zakatAmount.toFixed(2) + ' ريال';
+    
+    resultSection.style.display = 'block';
+    
+    currentCalculation = {
+        date: new Date().toISOString(),
+        totalMoney: totalMoney,
+        zakatAmount: zakatAmount,
+        details: { cash, gold, stocks, trade, debts, loans }
+    };
+}
+
+function resetForm() {
+    document.getElementById('cash').value = '';
+    document.getElementById('gold').value = '';
+    document.getElementById('stocks').value = '';
+    document.getElementById('trade').value = '';
+    document.getElementById('debts').value = '';
+    document.getElementById('loans').value = '';
+    document.getElementById('resultSection').style.display = 'none';
+    currentCalculation = null;
+}
+
+function saveToHistory() {
+    if (!currentCalculation) return;
+    
+    try {
+        let history = JSON.parse(localStorage.getItem('zakatHistory') || '[]');
+        history.unshift(currentCalculation);
+        
+        if (history.length > 50) {
+            history = history.slice(0, 50);
+        }
+        
+        localStorage.setItem('zakatHistory', JSON.stringify(history));
+        
+        alert('تم حفظ الحساب في السجل بنجاح');
+    } catch (error) {
+        alert('حدث خطأ أثناء الحفظ');
+    }
+}
+
+function loadHistory() {
+    try {
+        const history = JSON.parse(localStorage.getItem('zakatHistory') || '[]');
+        const historyList = document.getElementById('historyList');
+        
+        if (history.length === 0) {
+            historyList.innerHTML = '<div class="empty-state"><p>لا يوجد سجل حسابات سابقة</p></div>';
+            return;
+        }
+        
+        historyList.innerHTML = history.map((item, index) => {
+            const date = new Date(item.date);
+            const formattedDate = date.toLocaleDateString('ar-SA', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            return `
+                <div class="history-item">
+                    <div class="history-header">
+                        <span class="history-date">${formattedDate}</span>
+                        <span class="history-amount">${item.zakatAmount.toFixed(2)} ريال</span>
+                    </div>
+                    <div class="history-details">
+                        إجمالي المال: ${item.totalMoney.toFixed(2)} ريال
+                    </div>
+                    <button class="delete-btn" onclick="deleteHistoryItem(${index})">حذف</button>
+                </div>
+            `;
+        }).join('');
+    } catch (error) {
+        document.getElementById('historyList').innerHTML = '<div class="empty-state"><p>حدث خطأ في تحميل السجل</p></div>';
+    }
+}
+
+function deleteHistoryItem(index) {
+    if (!confirm('هل أنت متأكد من حذف هذا السجل؟')) return;
+    
+    try {
+        let history = JSON.parse(localStorage.getItem('zakatHistory') || '[]');
+        history.splice(index, 1);
+        localStorage.setItem('zakatHistory', JSON.stringify(history));
+        loadHistory();
+    } catch (error) {
+        alert('حدث خطأ أثناء الحذف');
+    }
+}
+</script>
+
+</body>
+</html>
